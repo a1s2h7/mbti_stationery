@@ -205,67 +205,57 @@
     </header>
 
     <main>
-        <!-- プログレス表示 -->
-        <div id="progress-info">
-            <div id="step-counter">第 1 / 9 問</div>
-            <div id="progress-container">
-                <div id="progress-bar"></div>
-            </div>
-        </div>
-
         <!-- 入力エリア -->
         <section id="input-area">
             <div id="questions-container">
-                <div class="question-item" data-step="1">
+                <div class="question-item">
                     <label for="q1">1. 今日のカバンの中身は何ですか？（できるだけすべて書いてください）</label>
-                    <textarea id="q1" rows="5" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q1" rows="3" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="2">
+                <div class="question-item">
                     <label for="q2">2. 今日のカバンの中身でお気に入りのものはなんですか？なぜお気に入りか、どうやって手に入れたかなどエピソードも含めて教えてください。</label>
-                    <textarea id="q2" rows="6" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q2" rows="4" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="3">
+                <div class="question-item">
                     <label for="q3">3. 外出時どんなカバンでも入れている欠かせないものは何ですか？（欠かせないものすべて教えてください）</label>
-                    <textarea id="q3" rows="5" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q3" rows="3" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="4">
+                <div class="question-item">
                     <label for="q4">4. カバンの中にお守りのような存在のものはありますか？エピソードがあったら含めて教えてください。</label>
-                    <textarea id="q4" rows="5" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q4" rows="3" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="5">
+                <div class="question-item">
                     <label for="q5">5. 文房具はいつも持っていますか？持っている場合何に入れていますか？（例：筆箱、ポーチ、そのまま、、）</label>
-                    <textarea id="q5" rows="3" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q5" rows="2" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="6">
+                <div class="question-item">
                     <label for="q6">6. ペンなどを複数持っている場合、いつも使っているものは何ですか？（例：ユニボールの黒単色ボールペン、0.5）</label>
-                    <textarea id="q6" rows="3" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q6" rows="2" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="7">
+                <div class="question-item">
                     <label for="q7">7. このペンのお気に入りポイントはどこですか？</label>
-                    <textarea id="q7" rows="3" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q7" rows="2" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="8">
+                <div class="question-item">
                     <label for="q8">8. このペンにこだわりがありますか？（壊れたりなくしたりしたらどうしますか）</label>
-                    <textarea id="q8" rows="3" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q8" rows="2" placeholder="回答を入力してください"></textarea>
                 </div>
 
-                <div class="question-item hidden" data-step="9">
+                <div class="question-item">
                     <label for="q9">9. どこで買いましたか？もらいましたか？エピソードがあったら含めて教えてください。</label>
-                    <textarea id="q9" rows="5" placeholder="回答を入力してください"></textarea>
+                    <textarea id="q9" rows="3" placeholder="回答を入力してください"></textarea>
                 </div>
             </div>
 
             <div class="button-container">
-                <button type="button" id="prev-button" class="secondary-button hidden">前へ</button>
-                <button type="button" id="next-button">次へ</button>
-                <button type="button" id="diagnose-button" class="hidden">診断する</button>
+                <button type="button" id="diagnose-button">診断する</button>
             </div>
         </section>
 
@@ -286,18 +276,12 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            let currentStep = 1;
-            const totalSteps = 9;
-            const questions = document.querySelectorAll('.question-item');
-            const nextBtn = document.getElementById('next-button');
-            const prevBtn = document.getElementById('prev-button');
             const diagnoseBtn = document.getElementById('diagnose-button');
             const resultArea = document.getElementById('result-area');
             const inputArea = document.getElementById('input-area');
-            const progressBar = document.getElementById('progress-bar');
-            const stepCounter = document.getElementById('step-counter');
             const resultDisplay = document.getElementById('result-display');
             const restartBtn = document.getElementById('restart-button');
+            const textareas = document.querySelectorAll('textarea');
 
             // MBTI候補データ
             const mbtiData = [
@@ -319,51 +303,16 @@
                 { type: 'ESFP', name: 'エンターテイナー', desc: '自発的でエネルギッシュ。周りを飽きさせないエンターテイナー。' }
             ];
 
-            function updateUI() {
-                questions.forEach(q => q.classList.add('hidden'));
-                document.querySelector(`.question-item[data-step="${currentStep}"]`).classList.remove('hidden');
-                document.querySelector(`.question-item[data-step="${currentStep}"]`).classList.add('fade-in');
-
-                // ボタン制御
-                prevBtn.classList.toggle('hidden', currentStep === 1);
-                
-                if (currentStep === totalSteps) {
-                    nextBtn.classList.add('hidden');
-                    diagnoseBtn.classList.remove('hidden');
-                } else {
-                    nextBtn.classList.remove('hidden');
-                    diagnoseBtn.classList.add('hidden');
-                }
-
-                // 進行状況更新
-                const progress = (currentStep / totalSteps) * 100;
-                progressBar.style.width = `${progress}%`;
-                stepCounter.innerText = `第 ${currentStep} / ${totalSteps} 問`;
-            }
-
-            nextBtn.addEventListener('click', () => {
-                const currentText = document.getElementById(`q${currentStep}`).value.trim();
-                if (currentText === "") {
-                    alert("回答を入力してください");
-                    return;
-                }
-                if (currentStep < totalSteps) {
-                    currentStep++;
-                    updateUI();
-                }
-            });
-
-            prevBtn.addEventListener('click', () => {
-                if (currentStep > 1) {
-                    currentStep--;
-                    updateUI();
-                }
-            });
-
             diagnoseBtn.addEventListener('click', () => {
-                const lastText = document.getElementById(`q${totalSteps}`).value.trim();
-                if (lastText === "") {
-                    alert("回答を入力してください");
+                let allFilled = true;
+                textareas.forEach(textarea => {
+                    if (textarea.value.trim() === "") {
+                        allFilled = false;
+                    }
+                });
+
+                if (!allFilled) {
+                    alert("すべての質問に回答してください");
                     return;
                 }
                 
@@ -372,12 +321,11 @@
 
             function showResults() {
                 inputArea.classList.add('hidden');
-                document.getElementById('progress-info').classList.add('hidden');
                 resultArea.classList.remove('hidden');
                 resultArea.classList.add('fade-in');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
 
-                // 簡易的な診断ロジック：回答内容の「長さ」や「特定の文字」で少しバイアスをかけつつ
-                // 今回はデモとして3つランダムに近い形で選出
+                // 診断ロジック（デモ用3つ選出）
                 const shuffled = mbtiData.sort(() => 0.5 - Math.random());
                 const top3 = shuffled.slice(0, 3);
 
@@ -395,15 +343,11 @@
             }
 
             restartBtn.addEventListener('click', () => {
-                currentStep = 1;
-                document.querySelectorAll('textarea').forEach(t => t.value = '');
+                textareas.forEach(t => t.value = '');
                 resultArea.classList.add('hidden');
                 inputArea.classList.remove('hidden');
-                document.getElementById('progress-info').classList.remove('hidden');
-                updateUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             });
-
-            updateUI();
         });
     </script>
 </body>
