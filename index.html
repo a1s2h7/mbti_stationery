@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>文房具MBTI診断</title>
+    <title>MBagTI - 文房具・カバンの中身診断</title>
     <style>
         /* 全体の設定 */
         body {
@@ -200,7 +200,7 @@
 <body>
     <header>
         <!-- ページタイトル -->
-        <h1>文房具MBTI診断</h1>
+        <h1>MBagTI</h1>
         <p>あなたのカバンの中身や、お気に入りの文房具のエピソードから性格を診断します。</p>
     </header>
 
@@ -301,22 +301,22 @@
 
             // MBTI候補データ
             const mbtiData = [
-                { type: 'INTJ', desc: '独創的で戦略的な思考の持ち主。完璧主義で知識欲が強い。' },
-                { type: 'INTP', desc: '論理的で分析的な思想家。知的好奇心が旺盛で静かな観察者。' },
-                { type: 'ENTJ', desc: '大胆で想像力豊かなリーダー。効率を重視し目標達成に邁進。' },
-                { type: 'ENTP', desc: '賢く好奇心旺盛な思考家。議論を楽しみ、新しいアイデアを追求。' },
-                { type: 'INFJ', desc: '静かで神秘的だが、非常に鼓舞される理想主義者。信念が強い。' },
-                { type: 'INFP', desc: '詩的で親切、利他的な精神の持ち主。自分の価値観を大切にする。' },
-                { type: 'ENFJ', desc: 'カリスマ性があり、人びとを励ますリーダー。共感能力が高い。' },
-                { type: 'ENFP', desc: '情熱的で独創的、かつ社交的な自由人。可能性を常に見出す。' },
-                { type: 'ISTJ', desc: '実用的で事実に基づいた思考の持ち主。信頼性が高く真面目。' },
-                { type: 'ISFJ', desc: '非常に献身的で心の温かい擁護者。周囲をサポートするのが得意。' },
-                { type: 'ESTJ', desc: '優秀な管理者。物事や人々を管理する能力に優れている。' },
-                { type: 'ESFJ', desc: '非常に思いやりがあり社交的な人。調和を大切にする。' },
-                { type: 'ISTP', desc: '大胆で実践的な実験者。あらゆる道具を使いこなす。' },
-                { type: 'ISFP', desc: '柔軟で魅力的な芸術家。常に新しいことを経験したい。' },
-                { type: 'ESTP', desc: '賢くエネルギッシュ。スリルを楽しみ、行動が早い。' },
-                { type: 'ESFP', desc: '自発的でエネルギッシュ。周りを飽きさせないエンターテイナー。' }
+                { type: 'INTJ', name: '建築家', desc: '独創的で戦略的な思考の持ち主。完璧主義で知識欲が強い。' },
+                { type: 'INTP', name: '論理学者', desc: '論理的で分析的な思想家。知的好奇心が旺盛で静かな観察者。' },
+                { type: 'ENTJ', name: '指揮官', desc: '大胆で想像力豊かなリーダー。効率を重視し目標達成に邁進。' },
+                { type: 'ENTP', name: '討論者', desc: '賢く好奇心旺盛な思考家。議論を楽しみ、新しいアイデアを追求。' },
+                { type: 'INFJ', name: '提唱者', desc: '静かで神秘的だが、非常に鼓舞される理想主義者。信念が強い。' },
+                { type: 'INFP', name: '仲介者', desc: '詩的で親切、利彼の精神の持ち主。自分の価値観を大切にする。' },
+                { type: 'ENFJ', name: '主人公', desc: 'カリスマ性があり、人びとを励ますリーダー。共感能力が高い。' },
+                { type: 'ENFP', name: '運動家', desc: '情熱的で独創的、かつ社交的な自由人。可能性を常に見出す。' },
+                { type: 'ISTJ', name: '管理者', desc: '実用的で事実に基づいた思考の持ち主。信頼性が高く真面目。' },
+                { type: 'ISFJ', name: '擁護者', desc: '非常に献身的で心の温かい擁護者。周囲をサポートするのが得意。' },
+                { type: 'ESTJ', name: '幹部', desc: '優秀な管理者。物事や人々を管理する能力に優れている。' },
+                { type: 'ESFJ', name: '領事', desc: '非常に思いやりがあり社交的な人。調和を大切にする。' },
+                { type: 'ISTP', name: '巨匠', desc: '大胆で実践的な実験者。あらゆる道具を使いこなす。' },
+                { type: 'ISFP', name: '冒険家', desc: '柔軟で魅力的な芸術家。常に新しいことを経験したい。' },
+                { type: 'ESTP', name: '起業家', desc: '賢くエネルギッシュ。スリルを楽しみ、行動が早い。' },
+                { type: 'ESFP', name: 'エンターテイナー', desc: '自発的でエネルギッシュ。周りを飽きさせないエンターテイナー。' }
             ];
 
             function updateUI() {
@@ -387,7 +387,7 @@
                     card.className = 'mbti-card fade-in';
                     card.style.animationDelay = `${index * 0.2}s`;
                     card.innerHTML = `
-                        <div class="mbti-type">${item.type}</div>
+                        <div class="mbti-type">${item.type}：${item.name}</div>
                         <div class="mbti-desc">${item.desc}</div>
                     `;
                     resultDisplay.appendChild(card);
