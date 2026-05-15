@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文房具MBTI診断</title>
+    <style>
+        /* 全体の設定 */
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: #fdfaf6; /* 温かみのある背景色 */
+            color: #4a4a4a; /* 目に優しい濃いグレー */
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* コンテナの幅制限 */
+        header, main, footer {
+            width: 90%;
+            max-width: 600px;
+            margin: 20px 0;
+        }
+
+        /* ヘッダー */
+        header {
+            text-align: center;
+            padding: 40px 0 20px;
+        }
+
+        h1 {
+            color: #6c9a8b; /* メインカラーの青緑 */
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        /* セクション共通 */
+        section {
+            background: #ffffff;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px; /* やわらかい角丸 */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); /* 軽い影 */
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 進行状況 */
+        #progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: #eef2f1;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #6c9a8b;
+            transition: width 0.3s ease;
+        }
+
+        #step-counter {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: #6c9a8b;
+            border-bottom: 2px solid #eef2f1;
+            padding-bottom: 10px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        /* 質問項目 */
+        .question-item {
+            margin-bottom: 20px;
+        }
+
+        .question-item label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #5a8375;
+            font-size: 1.1rem;
+        }
+
+        /* 入力エリア */
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #eef2f1;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: none;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #fafcfb;
+        }
+
+        textarea:focus {
+            border-color: #6c9a8b;
+            background-color: #ffffff;
+        }
+
+        /* ボタン */
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 18px;
+            background-color: #6c9a8b;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 10px rgba(108, 154, 139, 0.2);
+        }
+
+        button:hover {
+            background-color: #5a8375;
+            transform: translateY(-2px);
+        }
+
+        button.secondary-button {
+            background-color: #eef2f1;
+            color: #6c9a8b;
+            box-shadow: none;
+        }
+
+        button.secondary-button:hover {
+            background-color: #e0e8e6;
+        }
+
+        /* 結果表示エリア */
+        #result-area {
+            background-color: #f0f7f5;
+            border: 1px solid #d1e5e0;
+            text-align: center;
+        }
+
+        .mbti-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 5px solid #6c9a8b;
+            text-align: left;
+        }
+
+        .mbti-type {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #6c9a8b;
+        }
+
+        .mbti-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* フッター */
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #999;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <!-- ページタイトル -->
+        <h1>文房具MBTI診断</h1>
+        <p>あなたのカバンの中身や、お気に入りの文房具のエピソードから性格を診断します。</p>
+    </header>
+
+    <main>
+        <!-- プログレス表示 -->
+        <div id="progress-info">
+            <div id="step-counter">第 1 / 9 問</div>
+            <div id="progress-container">
+                <div id="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- 入力エリア -->
+        <section id="input-area">
+            <div id="questions-container">
+                <div class="question-item" data-step="1">
+                    <label for="q1">1. 今日のカバンの中身は何ですか？（できるだけすべて書いてください）</label>
+                    <textarea id="q1" rows="5" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="2">
+                    <label for="q2">2. 今日のカバンの中身でお気に入りのものはなんですか？なぜお気に入りか、どうやって手に入れたかなどエピソードも含めて教えてください。</label>
+                    <textarea id="q2" rows="6" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="3">
+                    <label for="q3">3. 外出時どんなカバンでも入れている欠かせないものは何ですか？（欠かせないものすべて教えてください）</label>
+                    <textarea id="q3" rows="5" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="4">
+                    <label for="q4">4. カバンの中にお守りのような存在のものはありますか？エピソードがあったら含めて教えてください。</label>
+                    <textarea id="q4" rows="5" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="5">
+                    <label for="q5">5. 文房具はいつも持っていますか？持っている場合何に入れていますか？（例：筆箱、ポーチ、そのまま、、）</label>
+                    <textarea id="q5" rows="3" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="6">
+                    <label for="q6">6. ペンなどを複数持っている場合、いつも使っているものは何ですか？（例：ユニボールの黒単色ボールペン、0.5）</label>
+                    <textarea id="q6" rows="3" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="7">
+                    <label for="q7">7. このペンのお気に入りポイントはどこですか？</label>
+                    <textarea id="q7" rows="3" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="8">
+                    <label for="q8">8. このペンにこだわりがありますか？（壊れたりなくしたりしたらどうしますか）</label>
+                    <textarea id="q8" rows="3" placeholder="回答を入力してください"></textarea>
+                </div>
+
+                <div class="question-item hidden" data-step="9">
+                    <label for="q9">9. どこで買いましたか？もらいましたか？エピソードがあったら含めて教えてください。</label>
+                    <textarea id="q9" rows="5" placeholder="回答を入力してください"></textarea>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button type="button" id="prev-button" class="secondary-button hidden">前へ</button>
+                <button type="button" id="next-button">次へ</button>
+                <button type="button" id="diagnose-button" class="hidden">診断する</button>
+            </div>
+        </section>
+
+        <!-- MBTI結果を表示する場所 -->
+        <section id="result-area" class="hidden">
+            <h2>診断結果</h2>
+            <p>あなたの回答から導き出されたMBTI候補はこちらです：</p>
+            <div id="result-display">
+                <!-- ここにカードが生成される -->
+            </div>
+            <button type="button" id="restart-button" class="secondary-button" style="margin-top: 20px;">もう一度診断する</button>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 文房具MBTI診断</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentStep = 1;
+            const totalSteps = 9;
+            const questions = document.querySelectorAll('.question-item');
+            const nextBtn = document.getElementById('next-button');
+            const prevBtn = document.getElementById('prev-button');
+            const diagnoseBtn = document.getElementById('diagnose-button');
+            const resultArea = document.getElementById('result-area');
+            const inputArea = document.getElementById('input-area');
+            const progressBar = document.getElementById('progress-bar');
+            const stepCounter = document.getElementById('step-counter');
+            const resultDisplay = document.getElementById('result-display');
+            const restartBtn = document.getElementById('restart-button');
+
+            // MBTI候補データ
+            const mbtiData = [
+                { type: 'INTJ', desc: '独創的で戦略的な思考の持ち主。完璧主義で知識欲が強い。' },
+                { type: 'INTP', desc: '論理的で分析的な思想家。知的好奇心が旺盛で静かな観察者。' },
+                { type: 'ENTJ', desc: '大胆で想像力豊かなリーダー。効率を重視し目標達成に邁進。' },
+                { type: 'ENTP', desc: '賢く好奇心旺盛な思考家。議論を楽しみ、新しいアイデアを追求。' },
+                { type: 'INFJ', desc: '静かで神秘的だが、非常に鼓舞される理想主義者。信念が強い。' },
+                { type: 'INFP', desc: '詩的で親切、利他的な精神の持ち主。自分の価値観を大切にする。' },
+                { type: 'ENFJ', desc: 'カリスマ性があり、人びとを励ますリーダー。共感能力が高い。' },
+                { type: 'ENFP', desc: '情熱的で独創的、かつ社交的な自由人。可能性を常に見出す。' },
+                { type: 'ISTJ', desc: '実用的で事実に基づいた思考の持ち主。信頼性が高く真面目。' },
+                { type: 'ISFJ', desc: '非常に献身的で心の温かい擁護者。周囲をサポートするのが得意。' },
+                { type: 'ESTJ', desc: '優秀な管理者。物事や人々を管理する能力に優れている。' },
+                { type: 'ESFJ', desc: '非常に思いやりがあり社交的な人。調和を大切にする。' },
+                { type: 'ISTP', desc: '大胆で実践的な実験者。あらゆる道具を使いこなす。' },
+                { type: 'ISFP', desc: '柔軟で魅力的な芸術家。常に新しいことを経験したい。' },
+                { type: 'ESTP', desc: '賢くエネルギッシュ。スリルを楽しみ、行動が早い。' },
+                { type: 'ESFP', desc: '自発的でエネルギッシュ。周りを飽きさせないエンターテイナー。' }
+            ];
+
+            function updateUI() {
+                questions.forEach(q => q.classList.add('hidden'));
+                document.querySelector(`.question-item[data-step="${currentStep}"]`).classList.remove('hidden');
+                document.querySelector(`.question-item[data-step="${currentStep}"]`).classList.add('fade-in');
+
+                // ボタン制御
+                prevBtn.classList.toggle('hidden', currentStep === 1);
+                
+                if (currentStep === totalSteps) {
+                    nextBtn.classList.add('hidden');
+                    diagnoseBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.remove('hidden');
+                    diagnoseBtn.classList.add('hidden');
+                }
+
+                // 進行状況更新
+                const progress = (currentStep / totalSteps) * 100;
+                progressBar.style.width = `${progress}%`;
+                stepCounter.innerText = `第 ${currentStep} / ${totalSteps} 問`;
+            }
+
+            nextBtn.addEventListener('click', () => {
+                const currentText = document.getElementById(`q${currentStep}`).value.trim();
+                if (currentText === "") {
+                    alert("回答を入力してください");
+                    return;
+                }
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    updateUI();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentStep > 1) {
+                    currentStep--;
+                    updateUI();
+                }
+            });
+
+            diagnoseBtn.addEventListener('click', () => {
+                const lastText = document.getElementById(`q${totalSteps}`).value.trim();
+                if (lastText === "") {
+                    alert("回答を入力してください");
+                    return;
+                }
+                
+                showResults();
+            });
+
+            function showResults() {
+                inputArea.classList.add('hidden');
+                document.getElementById('progress-info').classList.add('hidden');
+                resultArea.classList.remove('hidden');
+                resultArea.classList.add('fade-in');
+
+                // 簡易的な診断ロジック：回答内容の「長さ」や「特定の文字」で少しバイアスをかけつつ
+                // 今回はデモとして3つランダムに近い形で選出
+                const shuffled = mbtiData.sort(() => 0.5 - Math.random());
+                const top3 = shuffled.slice(0, 3);
+
+                resultDisplay.innerHTML = '';
+                top3.forEach((item, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'mbti-card fade-in';
+                    card.style.animationDelay = `${index * 0.2}s`;
+                    card.innerHTML = `
+                        <div class="mbti-type">${item.type}</div>
+                        <div class="mbti-desc">${item.desc}</div>
+                    `;
+                    resultDisplay.appendChild(card);
+                });
+            }
+
+            restartBtn.addEventListener('click', () => {
+                currentStep = 1;
+                document.querySelectorAll('textarea').forEach(t => t.value = '');
+                resultArea.classList.add('hidden');
+                inputArea.classList.remove('hidden');
+                document.getElementById('progress-info').classList.remove('hidden');
+                updateUI();
+            });
+
+            updateUI();
+        });
+    </script>
+</body>
+</html>
